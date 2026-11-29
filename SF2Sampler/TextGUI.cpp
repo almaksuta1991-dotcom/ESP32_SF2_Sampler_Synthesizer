@@ -211,7 +211,7 @@ void TextGUI::begin() {
     pinMode(BTN0_PIN, SIG_INPUT_MODE);
 
     Wire.begin(DISPLAY_SDA, DISPLAY_SCL);
-    Wire.setClock(400000);
+    Wire.setClock(100000);
     display.init();
     display.backlight();
 
@@ -237,7 +237,7 @@ void TextGUI::startMenu() {
     button.bind(0, &btnState, [this](int, MuxButton::btnEvents evt) {
         this->onButtonEvent(evt);
     });
-    enterSubmenu(MenuStructure::createRootMenu(synth, state), "Main Menu");
+    enterSubmenu(MenuStructure::createRootMenu(synth, state), "MAIN MENU");
 }
 
 void TextGUI::process() {
@@ -273,7 +273,7 @@ void TextGUI::draw() {
     }
 
     unsigned long now = millis();
-    if (now - lastScrollTick >= 350) {
+    if (now - lastScrollTick >= 500) {
         lastScrollTick = now;
         scrollOffset++;
         needsRedraw = true;
@@ -330,7 +330,7 @@ void TextGUI::fullUpdate() {
 
 void TextGUI::renderMenu() {
     if (menuStack.empty()) {
-        setLine(0, "No menu");
+        setLine(0, "NO MENU");
         setLine(1, "");
         setLine(2, "");
         return;
@@ -432,7 +432,7 @@ void TextGUI::renderStatusBar() {
             line[2 + ch] = (lvl > 0) ? (char)lvl : '.';
         }
     } else {
-        memcpy(line + 4, "SF2 Synth Ready", 15);
+        memcpy(line + 4, "SF2 SYNTH READY", 15);
     }
 
     setLine(3, line);
@@ -452,7 +452,7 @@ void TextGUI::busyMessage(const String& message) {
 void TextGUI::beginLoading(const String& str) {
     if (!inited) return;
     busy = true;
-    String msg = str.length() > 0 ? str : String("Loading SF2...");
+    String msg = str.length() > 0 ? str : String("LOADING SF2...");
     setLine(0, "=== LOADING SF2 ===");
     setLine(1, msg.c_str());
     setLine(2, "");
@@ -605,7 +605,7 @@ void TextGUI::onButtonEvent(MuxButton::btnEvents evt) {
             case MenuItemType::SUBMENU:
                 if (item.submenu.generator) {
                     const bool showBusy = item.showBusy;
-                    if (showBusy) beginBusy("Scanning...");
+                    if (showBusy) beginBusy("SCANNING...");
                     auto items = item.submenu.generator();
                     enterSubmenu(std::move(items), item.title);
                     if (showBusy) endBusy();

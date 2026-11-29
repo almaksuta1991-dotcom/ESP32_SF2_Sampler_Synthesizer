@@ -102,8 +102,8 @@ public:
     void draw();
     void fullUpdate();
     void busyMessage(const String& str);
-    void beginBusy(const String& str = "Waiting...");
-    void beginLoading(const String& str = "Loading...");
+    void beginBusy(const String& str = "WAITING...");
+    void beginLoading(const String& str = "LOADING...");
     void endLoading();
     void serviceLoadingProgress(uint8_t progress);
     void endBusy();

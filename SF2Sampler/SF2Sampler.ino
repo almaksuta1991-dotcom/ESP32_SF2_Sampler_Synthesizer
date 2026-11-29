@@ -369,7 +369,7 @@ if (!g_sd_dma_buf) {
 
 #ifdef ENABLE_GUI
     gui.begin();
-    gui.busyMessage( "Synth Loading...");
+    gui.busyMessage( "SYNTH LOADING...");
     ESP_LOGI(TAG, "GUI splash");
 #endif
 

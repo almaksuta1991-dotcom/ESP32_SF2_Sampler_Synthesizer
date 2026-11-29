@@ -206,9 +206,9 @@ TextGUI::TextGUI(Synth& synthRef, SynthState& stateRef) :
 }
 
 void TextGUI::begin() {
-    pinMode(ENCO_A_PIN, SIG_INPUT_MODE);
-    pinMode(ENCO_B_PIN, SIG_INPUT_MODE);
-    pinMode(BTNO_PIN, SIG_INPUT_MODE);
+    pinMode(ENC0_A_PIN, SIG_INPUT_MODE);
+    pinMode(ENC0_B_PIN, SIG_INPUT_MODE);
+    pinMode(BTN0_PIN, SIG_INPUT_MODE);
 
     Wire.begin(DISPLAY_SDA, DISPLAY_SCL);
     Wire.setClock(400000);

@@ -206,9 +206,6 @@ TextGUI::TextGUI(Synth& synthRef, SynthState& stateRef) :
 }
 
 void TextGUI::begin() {
-    pinMode(ENCO_A_PIN, SIG_INPUT_MODE);
-    pinMode(ENCO_B_PIN, SIG_INPUT_MODE);
-    pinMode(BTNO_PIN, SIG_INPUT_MODE);
 
     Wire.begin(DISPLAY_SDA, DISPLAY_SCL);
     Wire.setClock(400000);
@@ -256,21 +253,20 @@ void TextGUI::draw() {
         needsRedraw = true;
     }
 
-    uint8_t levels[16];
-    if (synth.getMidiActivity(levels, 16)) {
+    if (!LoadingProgress::isActive()) {
+        char activity[49];
+        synth.getActivityString(activity);
         bool activityChanged = !activityLevelsValid;
         for (int i = 0; i < 16; ++i) {
-            uint8_t level = levels[i] >> 5;
+            uint8_t level = (uint8_t)activity[i * 3 + 2] - 0x81;
             if (level > 7) level = 7;
-            if (level != lastActivityLevels[i]) {
+            if (!activityLevelsValid || level != lastActivityLevels[i]) {
                 lastActivityLevels[i] = level;
                 activityChanged = true;
             }
         }
         activityLevelsValid = true;
         if (activityChanged) needsRedraw = true;
-    } else {
-        activityLevelsValid = false;
     }
 
     unsigned long now = millis();

@@ -206,6 +206,9 @@ TextGUI::TextGUI(Synth& synthRef, SynthState& stateRef) :
 }
 
 void TextGUI::begin() {
+    pinMode(ENCO_A_PIN, SIG_INPUT_MODE);
+    pinMode(ENCO_B_PIN, SIG_INPUT_MODE);
+    pinMode(BTNO_PIN, SIG_INPUT_MODE);
 
     Wire.begin(DISPLAY_SDA, DISPLAY_SCL);
     Wire.setClock(400000);
@@ -437,7 +440,6 @@ void TextGUI::renderStatusBar() {
 
 void TextGUI::busyMessage(const String& message) {
     if (!inited) return;
-    busy = true;
     setLine(0, "=== PLEASE WAIT ===");
     String line1 = message.length() > 20 ? message.substring(0, 20) : message;
     String line2 = message.length() > 20 ? message.substring(20, 40) : "";

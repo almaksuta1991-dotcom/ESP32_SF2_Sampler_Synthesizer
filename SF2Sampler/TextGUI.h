@@ -3,7 +3,8 @@
 
 #ifdef ENABLE_GUI
 
-#include <U8g2lib.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 #include <functional>
 #include <vector>
 #include <memory>
@@ -13,13 +14,13 @@
 #include "SynthState.h"
 
 // Forward declarations
-class U8G2;
+class LiquidCrystal_I2C;
 class TextGUI;
 class MenuItem;
 class Synth;
 class SynthState;
 
-using CustomDrawFn = std::function<void(TextGUI&, U8G2&, int, int)>; 
+using CustomDrawFn = std::function<void(TextGUI&, LiquidCrystal_I2C&, int, int)>; 
 
 // MenuContext declaration
 struct MenuContext {
@@ -57,7 +58,7 @@ public:
     static MenuItem Value(const String&, ValueGetter, ValueSetter, int, int, int);
     static MenuItem Toggle(const String&, ValueGetter, ValueSetter);
     static MenuItem Submenu(const String&, MenuGenerator, bool showBusy = false);
-    static MenuItem Custom(const String&, std::function<void(TextGUI&, U8G2&, int, int)>, MenuAction = nullptr);
+    static MenuItem Custom(const String&, std::function<void(TextGUI&, LiquidCrystal_I2C&, int, int)>, MenuAction = nullptr);
 
     String title;
     MenuItemType type;
@@ -79,7 +80,7 @@ public:
         } command;
 
         struct {
-            std::function<void(TextGUI&, U8G2&, int, int)> customDraw;
+            std::function<void(TextGUI&, LiquidCrystal_I2C&, int, int)> customDraw;
             MenuAction customAction;
         } custom;
     };
@@ -112,7 +113,7 @@ public:
     void refreshCurrentMenu();
 
     // Access to hardware
-    U8G2& getDisplay() { return display; }
+    LiquidCrystal_I2C& getDisplay() { return display; }
     Synth& getSynth() { return synth; }
 
     // Encoder/button handling , they are public so that they can be handled externally
@@ -127,7 +128,7 @@ private:
     MuxEncoder encoder;
     MuxButton button;
 
-    U8_OBJECT display;
+    LiquidCrystal_I2C display;
     
     bool editingValue = false;
     // Menu state
@@ -159,7 +160,14 @@ private:
     void renderDisplay();
     void renderMenu();
     void renderStatusBar();
-    int partialDisplayUpdate();
+    void flushScreenBuffer();
+    void setLine(uint8_t row, const char* text);
+    char screenBuf[4][21];
+    char prevScreenBuf[4][21];
+    unsigned long lastScrollTick = 0;
+    int scrollOffset = 0;
+    int lastCursorPos = -1;
+    size_t lastStackDepth = 0;
     
     // Value adjustment helpers
     void adjustValue(int direction, MenuItem& item);

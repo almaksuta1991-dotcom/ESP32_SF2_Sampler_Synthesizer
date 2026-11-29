@@ -146,88 +146,10 @@ static const char* SF2_PATH = "/";
 #define ENABLE_GUI
 
 #ifdef ENABLE_GUI
-	// choose the right one according to your hardware setup
-  // #define DISPLAY_INTERFACE_HW_SPI // 7 pins
-  // #define DISPLAY_INTERFACE_SW_SPI // 7 pins
-   #define DISPLAY_INTERFACE_HW_I2C // 4 pins
-  // #define DISPLAY_INTERFACE_SW_I2C // 4 pins
-
-  #define DISPLAY_CONTROLLER SH1106
-  // #define DISPLAY_CONTROLLER SSD1306
-
-  #define ACTIVE_STATE  LOW   // LOW = switch connects to GND, HIGH = switch connects to 3V3
-
-
-
-// display dimensions and layout
-  #define DISPLAY_W 128
-  #define DISPLAY_H 64
-  #define DISPLAY_ROTATE 0 // can be 0, 90, 180 or 270
+#define LCD_I2C_ADDR 0x27
+#define LCD_COLS     20
+#define LCD_ROWS     4
 #endif
-
-// ===================== RGB LED ====================================================================================
-// #define ENABLE_RGB_LED
-// #define FASTLED_INTERNAL                  // remove annoying pragma messages
-
-
-// ===================== DEBUGGING ==================================================================================
-
-// #define TASK_BENCHMARKING
-
- 
-
-
-
-
-
-
-
-// !!!!!!!!!!!!!=======  DO NOT CHANGE  =======!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-#ifdef ENABLE_GUI
-// U8G2 CONSTRUCTOR MACROS
-#if (DISPLAY_ROTATE == 180)
-  #define U8_ROTATE U8G2_R2
-#elif (DISPLAY_ROTATE == 90)
-  #define U8_ROTATE U8G2_R1
-#elif (DISPLAY_ROTATE == 270)
-  #define U8_ROTATE U8G2_R3
-#else
-  #define U8_ROTATE U8G2_R0
-#endif
-
-
-// INTERFACE SELECTION
-
-#if defined(DISPLAY_INTERFACE_HW_I2C)
-  #define DISPLAY_INTERFACE HW_I2C
-  #define U8_INIT_ARGS U8_ROTATE, U8X8_PIN_NONE, DISPLAY_SCL, DISPLAY_SDA
-
-#elif defined(DISPLAY_INTERFACE_HW_SPI)
-  #define DISPLAY_INTERFACE 4W_HW_SPI
-  #define U8_INIT_ARGS U8_ROTATE, DISPLAY_CS, DISPLAY_DC, DISPLAY_RES
-  
-#elif defined(DISPLAY_INTERFACE_SW_I2C)
-  #define DISPLAY_INTERFACE SW_I2C
-  #define U8_INIT_ARGS U8_ROTATE, DISPLAY_SCL, DISPLAY_SDA, U8X8_PIN_NONE
-
-#elif defined(DISPLAY_INTERFACE_SW_SPI)
-  #define DISPLAY_INTERFACE 4W_SW_SPI
-  #define U8_INIT_ARGS U8_ROTATE, DISPLAY_SCL, DISPLAY_SDA, DISPLAY_CS, DISPLAY_DC, DISPLAY_RES
-#else
-  #error "Display interface not defined"
-#endif
-
-
-#define W_H_DIV X
-
-#define _U8_CONCAT(ctrl, w, div, h, ifc) U8G2_ ## ctrl ## _ ## w ## div ## h ## _NONAME_F_ ## ifc
-#define U8_CONCAT(ctrl, w, div, h, ifc) _U8_CONCAT(ctrl, w, div, h, ifc)
-#define U8_OBJECT U8_CONCAT(DISPLAY_CONTROLLER, DISPLAY_W, W_H_DIV, DISPLAY_H, DISPLAY_INTERFACE)
-
-
-#endif
-
 
 #define STR_HELPER(x) #x
 #define STR(x) STR_HELPER(x)

@@ -1,16 +1,16 @@
 #pragma once
 #ifdef ENABLE_GUI
 
-#include "CONFIG.H"
-#include "TEXTGUI.H"
+#include "config.h"
+#include "TextGUI.h"
 #include <FS.h>
 #include <SD_MMC.h>
 #include <LittleFS.h>
-#include "SYNTH.H"
-#include "TLVSTORAGE.H"
-#include "FX_REVERB.H"
-#include "FX_DELAY.H"
-#include "FX_CHORUS.H"
+#include "synth.h"
+#include "TLVStorage.h"
+#include "fx_reverb.h"
+#include "fx_delay.h"
+#include "fx_chorus.h"
 
 namespace MenuStructure {
 

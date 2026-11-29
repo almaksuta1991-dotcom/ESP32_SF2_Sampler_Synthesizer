@@ -382,7 +382,7 @@ void TextGUI::renderMenu() {
             if (isSelected) {
                 String padded = title + "   ";
                 int maxShift = padded.length();
-                int shift = (scrollOffset > 2) ? ((scrollOffset - 2) % maxShift) : 0;
+                int shift = ((scrollOffset / 6) % ((maxShift + availTitleWidth - 1) / availTitleWidth)) * availTitleWidth;
                 String rotated = padded.substring(shift) + padded.substring(0, shift);
                 title = rotated.substring(0, availTitleWidth);
             } else {

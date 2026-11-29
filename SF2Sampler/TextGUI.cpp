@@ -341,17 +341,17 @@ void TextGUI::renderMenu() {
     const int totalItems = (int)ctx.items.size();
     const int visibleRows = 3;
 
-    if (cursorPosition != lastCursorPos || menuStack.size() != lastStackDepth) {
-        lastCursorPos = cursorPosition;
+    if (cursorPos != lastCursorPos || menuStack.size() != lastStackDepth) {
+        lastCursorPos = cursorPos;
         lastStackDepth = menuStack.size();
         scrollOffset = 0;
         lastScrollTick = millis();
     }
 
-    if (cursorPosition < ctx.scrollPosition) {
-        ctx.scrollPosition = cursorPosition;
-    } else if (cursorPosition >= ctx.scrollPosition + visibleRows) {
-        ctx.scrollPosition = cursorPosition - visibleRows + 1;
+    if (cursorPos < ctx.scrollPosition) {
+        ctx.scrollPosition = cursorPos;
+    } else if (cursorPos >= ctx.scrollPosition + visibleRows) {
+        ctx.scrollPosition = cursorPos - visibleRows + 1;
     }
 
     for (int row = 0; row < visibleRows; ++row) {
@@ -362,7 +362,7 @@ void TextGUI::renderMenu() {
         }
 
         const auto& item = ctx.items[idx];
-        bool isSelected = (idx == cursorPosition);
+        bool isSelected = (idx == cursorPos);
         char prefix = isSelected ? (editingValue ? '*' : '>') : ' ';
 
         String valStr = "";
@@ -451,12 +451,12 @@ void TextGUI::busyMessage(const String& message) {
     fullUpdate();
 }
 
-void TextGUI::beginLoading(const char* message) {
+void TextGUI::beginLoading(const String& str) {
     if (!inited) return;
     busy = true;
-    const char* msg = (message && message[0]) ? message : "Loading SF2...";
+    String msg = str.length() > 0 ? str : String("Loading SF2...");
     setLine(0, "=== LOADING SF2 ===");
-    setLine(1, msg);
+    setLine(1, msg.c_str());
     setLine(2, "");
     setLine(3, "---------------   0%");
     fullUpdate();

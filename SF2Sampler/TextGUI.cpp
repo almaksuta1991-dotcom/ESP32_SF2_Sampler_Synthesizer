@@ -363,7 +363,7 @@ void TextGUI::renderMenu() {
 
         const auto& item = ctx.items[idx];
         bool isSelected = (idx == cursorPosition);
-        char prefix = isSelected ? (editingMode ? '*' : '>') : ' ';
+        char prefix = isSelected ? (editingValue ? '*' : '>') : ' ';
 
         String valStr = "";
         if (item.type == MenuItemType::VALUE && item.value.getter) {

@@ -530,4 +530,114 @@ void TextGUI::adjustValue(int direction, MenuItem& item) {
 }
 
 
+
+void TextGUI::enterSubmenu(std::vector<MenuItem>&& items, const String& title) {
+    MenuContext newContext;
+    newContext.items = std::move(items);
+    newContext.title = title;
+    newContext.parentIndex = menuStack.empty() ? -1 : menuStack.size() - 1;
+    menuStack.push_back(std::move(newContext));
+    cursorPos = 0;
+    scrollOffset = 0;
+    needsRedraw = true;
+}
+
+void TextGUI::beginBusy(const String& str) {
+    busy = true;
+    busyMessage(str);
+}
+
+void TextGUI::serviceLoadingProgress(uint8_t progress) {
+    if (!inited || progress == lastLoadingProgress) return;
+    lastLoadingProgress = progress;
+    setLine(0, "");
+    setLine(1, loadingMessage.c_str());
+    char bar[21];
+    int filled = (progress * 14) / 100;
+    if (filled > 14) filled = 14;
+    bar[0] = '[';
+    for (int i = 0; i < 14; ++i) {
+        bar[i + 1] = (i < filled) ? '=' : ' ';
+    }
+    bar[15] = ']';
+    snprintf(bar + 16, 5, "%3u%%", (unsigned)progress);
+    setLine(2, bar);
+    setLine(3, "");
+    flushScreenBuffer();
+}
+
+void TextGUI::endBusy() {
+    busy = false;
+    needsRedraw = true;
+}
+
+void TextGUI::goBack() {
+    if (menuStack.size() > 1) {
+        menuStack.pop_back();
+        cursorPos = menuStack.back().scrollPosition;
+        scrollOffset = 0;
+        needsRedraw = true;
+    }
+}
+
+void TextGUI::refreshCurrentMenu() {
+    if (!menuStack.empty() && !menuStack.back().items.empty()) {
+        auto& current = menuStack.back();
+        if (current.items[0].type == MenuItemType::SUBMENU && current.items[0].submenu.generator) {
+            current.items = current.items[0].submenu.generator();
+            needsRedraw = true;
+        }
+    }
+}
+
+void TextGUI::onButtonEvent(MuxButton::btnEvents evt) {
+    if (menuStack.empty()) return;
+
+    auto& current = menuStack.back();
+    if (cursorPos < 0 || cursorPos >= (int)current.items.size()) return;
+
+    auto& item = current.items[cursorPos];
+
+    if (evt == MuxButton::EVENT_CLICK) {
+        switch (item.type) {
+            case MenuItemType::SUBMENU:
+                if (item.submenu.generator) {
+                    const bool showBusy = item.showBusy;
+                    if (showBusy) beginBusy("Scanning...");
+                    auto items = item.submenu.generator();
+                    enterSubmenu(std::move(items), item.title);
+                    if (showBusy) endBusy();
+                }
+                break;
+
+            case MenuItemType::ACTION:
+                if (item.command.action) {
+                    item.command.action(*this);
+                }
+                break;
+
+            case MenuItemType::TOGGLE:
+                item.value.setter(!item.value.getter());
+                needsRedraw = true;
+                break;
+
+            case MenuItemType::VALUE:
+                editingValue = !editingValue;
+                needsRedraw = true;
+                break;
+
+            case MenuItemType::CUSTOM:
+                if (item.custom.customAction) {
+                    item.custom.customAction(*this);
+                }
+                break;
+
+            default:
+                break;
+        }
+    } else if (evt == MuxButton::EVENT_LONGPRESS) {
+        goBack();
+    }
+}
+
 #endif

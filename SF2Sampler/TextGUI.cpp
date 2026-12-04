@@ -583,6 +583,12 @@ void TextGUI::onEncoderTurn(int direction) {
         current.scrollPosition = cursorPos - 5;
     }
     
+    if (!current.items.empty()) {
+        auto& sel = current.items.at(cursorPos);
+        if (sel.type == MenuItemType::ACTION && sel.command.action && sel.title.length() >= 3 && isdigit((unsigned char)sel.title.charAt(0)) && sel.title.indexOf(": ") > 0) {
+            sel.command.action(*this);
+        }
+    }
     needsRedraw = true;
 }
 

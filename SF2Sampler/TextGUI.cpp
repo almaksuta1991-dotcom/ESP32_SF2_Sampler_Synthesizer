@@ -297,6 +297,7 @@ void TextGUI::process() {
                 prgConfirmCh = ch;
                 prgConfirmVal = prog;
                 prgConfirmUntil = millis() + 1200;
+                if (!menuStack.empty()) { auto& it = menuStack.back().items; String pfx = String(prog) + ": "; for (int i = 0; i < (int)it.size(); ++i) { if (it.at(i).title.startsWith(pfx)) { cursorPos = i; editingValue = false; break; } } }
                 needsRedraw = true;
             }
         }

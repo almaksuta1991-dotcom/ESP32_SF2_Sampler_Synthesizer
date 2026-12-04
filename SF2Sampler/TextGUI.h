@@ -12,6 +12,7 @@
 #include "button.h"
 #include "encoder.h"
 #include "synth.h"
+#include "Keypad3x4.h"
 #include "SynthState.h"
 
 // Forward declarations
@@ -128,6 +129,13 @@ private:
     SynthState& state;
     MuxEncoder encoder;
     MuxButton button;
+    Keypad3x4 keypad;
+    char prgDigits[4] = {0, 0, 0, 0};
+    uint8_t prgLen = 0;
+    uint32_t prgConfirmUntil = 0;
+    uint8_t prgConfirmCh = 0;
+    uint8_t prgConfirmVal = 0;
+    uint8_t getActiveChannel() const;
 
     LiquidCrystal_I2C display;
     

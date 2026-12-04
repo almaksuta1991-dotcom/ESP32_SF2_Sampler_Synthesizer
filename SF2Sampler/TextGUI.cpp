@@ -225,6 +225,7 @@ void TextGUI::begin() {
     uint8_t idleGlyph[8] = {0, 0, 0, 0, 0, 0, 0, 0x04};
     display.createChar(0, idleGlyph);
 
+    keypad.begin();
     display.clear();
     inited = true;
 }
@@ -240,10 +241,67 @@ void TextGUI::startMenu() {
     enterSubmenu(MenuStructure::createRootMenu(synth, state), "MAIN MENU");
 }
 
+uint8_t TextGUI::getActiveChannel() const {
+    for (int i = (int)menuStack.size() - 1; i >= 0; --i) {
+        if (menuStack[i].title.startsWith("CH ")) {
+            int chNum = menuStack[i].title.substring(3).toInt();
+            if (chNum >= 1 && chNum <= 16) {
+                return (uint8_t)(chNum - 1);
+            }
+        }
+    }
+    return 0;
+}
+
 void TextGUI::process() {
     if (busy) return;
     encoder.process();
     button.process();
+
+    if (prgConfirmUntil != 0 && (int32_t)(millis() - prgConfirmUntil) >= 0) {
+        prgConfirmUntil = 0;
+        needsRedraw = true;
+    }
+
+    char key = keypad.scan();
+    if (key != 0) {
+        if (key >= '0' && key <= '9') {
+            prgConfirmUntil = 0;
+            if (prgLen < 3) {
+                prgDigits[prgLen++] = key;
+                prgDigits[prgLen] = '\0';
+            } else {
+                prgDigits[0] = key;
+                prgDigits[1] = '\0';
+                prgLen = 1;
+            }
+            needsRedraw = true;
+        } else if (key == '*') {
+            prgConfirmUntil = 0;
+            if (prgLen > 0) {
+                prgLen = 0;
+                prgDigits[0] = '\0';
+                needsRedraw = true;
+            }
+        } else if (key == '#') {
+            if (prgLen > 0) {
+                int val = atoi(prgDigits);
+                if (val > 127) val = 127;
+                if (val < 0) val = 0;
+                uint8_t ch = getActiveChannel();
+                uint8_t prog = (uint8_t)val;
+                synth.channels[ch].wantProgram = prog;
+                synth.programChange(ch, prog);
+                prgLen = 0;
+                prgDigits[0] = '\0';
+                prgConfirmCh = ch;
+                prgConfirmVal = prog;
+                prgConfirmUntil = millis() + 1200;
+                refreshCurrentMenu();
+                needsRedraw = true;
+            }
+        }
+    }
 }
 
 void TextGUI::draw() {

@@ -297,7 +297,6 @@ void TextGUI::process() {
                 prgConfirmCh = ch;
                 prgConfirmVal = prog;
                 prgConfirmUntil = millis() + 1200;
-                refreshCurrentMenu();
                 needsRedraw = true;
             }
         }

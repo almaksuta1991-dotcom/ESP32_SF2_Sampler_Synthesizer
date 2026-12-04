@@ -474,7 +474,20 @@ void TextGUI::renderStatusBar() {
     memset(line, ' ', 20);
     line[20] = '\0';
 
-    if (lastLoadingProgress != 0xFF) {
+    if (prgLen > 0) {
+        uint8_t ch = getActiveChannel() + 1;
+        char buf[21];
+        snprintf(buf, sizeof(buf), "PRG CH%02u: %s_", ch, prgDigits);
+        size_t len = strlen(buf);
+        if (len > 20) len = 20;
+        memcpy(line, buf, len);
+    } else if (prgConfirmUntil != 0) {
+        char buf[21];
+        snprintf(buf, sizeof(buf), "CH%02u PRG: %03u OK", (unsigned)(prgConfirmCh + 1), (unsigned)prgConfirmVal);
+        size_t len = strlen(buf);
+        if (len > 20) len = 20;
+        memcpy(line, buf, len);
+    } else if (lastLoadingProgress != 0xFF) {
         uint8_t pct = lastLoadingProgress;
         if (pct > 100) pct = 100;
         char label[8];
